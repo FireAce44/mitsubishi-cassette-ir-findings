@@ -201,10 +201,9 @@ through the handheld's fan button. **Do not borrow a generic library's two-bit f
 
 ## Part 2. Not confirmed, or only partly
 
-- **Two bursts per press.** Our capture notes record the 17-byte state frame followed
-  65 to 103 ms later by a 5-byte header-only tail. Another note says the handheld sends
-  the state frame twice. We did not settle which is right, and it may depend on the
-  button.
+- **Two bursts per press.** Our capture notes record the 17-byte state frame followed 65 to
+  103 ms later by a 5-byte header-only tail. Another note says the handheld sends the state
+  frame twice. We did not settle which is right, and it may depend on the button.
 - **Mode values 4, 6, 7 (dry especially).** Dry came from the lagged capture, not the
   confirmed one. Cool was confirmed directly after the lag fix; the other four were
   aligned from the earlier misaligned log.
@@ -248,7 +247,12 @@ this report.
 - **Issue #672 (fan speed mismatches on ceiling cassettes):** MLZ-KP18NA and MLZ-KP06NA
   cassettes skip `0x02` and `0x04` entirely in the CN105 fan byte, sequencing `0x00 → 0x01 →
   0x03 → 0x05`. The same reporter says vane controls differ on cassettes too. We did not
-  test this — it is a CN105 observation, not an IR one.
+  test this when this report was written, because it is a CN105 observation, not an IR one.
+  **Update (2026-12-12):** we later connected this cassette's CN105 port and checked the fan
+  byte against the handheld. On our unit `0x02` IS a speed: it is speed 2, and the bytes are
+  auto `00`, speed 1 `01` (inferred, not read directly), speed 2 `02`, speed 3 `03`, speed 4
+  `05`. So the "skips `0x02`" report does not hold for this unit. Different cassette models
+  may differ.
 - **Issue #283 (horizontal vane resets):** the vane setting resets to "`|`" after a
   temperature change or reboot on some units; fixed upstream by keeping a sticky last
   user-selected vane and re-applying it. We did not test this.
@@ -267,9 +271,11 @@ this report.
   Published the Mitsubishi136 timing constants and field layout we compared against. We did
   not use the library; this report only notes where our frame diverges from it.
 - **echavet/MitsubishiCN105ESPHome**: https://github.com/echavet/MitsubishiCN105ESPHome
-  — cassette fan-byte and vane reports (issues #672 and #283). Neither was tested here.
+  — cassette fan-byte and vane reports (issues #672 and #283). We checked #672's fan table on
+  our cassette over CN105 (it did not match this unit, see Part 3); #283 was not tested here.
 
 This report contains no code from either project. The frame layout and timing are ours,
 measured on one unit. A different cassette model may behave differently.
 
 If something here is wrong for your unit, please say so. We tested one cassette.
+
